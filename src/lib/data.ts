@@ -12,6 +12,9 @@ import type { Activity, Course, Plan, Row, Schedule } from "./types";
 const getSettings = cache(async () => { const sb = await createClient(); const { data } = await sb.from("settings").select("key,value").eq("is_public", true); return Object.fromEntries((data ?? []).map((x: Row) => [x.key, x.value])) as Row; });
 /** Dirección, punto del mapa, WhatsApp e Instagram vigentes. */
 export const getContact = cache(async () => toContact((await getSettings()).contact));
+/** El sitio se muestra como modelo: aviso visible y fuera de los buscadores. */
+export const isDemo = cache(async () => (await getSettings()).demo_mode === true);
+export const demoRobots = async () => ((await isDemo()) ? { robots: { index: false, follow: false } } : {});
 /** Implementos de uso obligatorio vigentes. */
 export const getGear = cache(async () => toGear((await getSettings()).gear));
 /** Temporada activa (nombre y fechas) o null. */

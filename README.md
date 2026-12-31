@@ -77,7 +77,7 @@ npm run build && npm run test:e2e
 ```
 
 - `npm test`: 105 pruebas contra PostgreSQL real. Reservas simultáneas por el último cupo, retención y vencimiento, reserva en línea con pago en el centro, planes mensuales, permisos por rol, privacidad de precios de convenio, reuso de QR, packs de verano (días hábiles, cupo en todas las clases, 20 inscripciones simultáneas por 2 cupos), implementos, cupos de nado libre para 1 y 2 horas, promoción de grupo y uso de sesiones del plan mensual, instalador al día con las migraciones, y ataques: robot de reservas, códigos adivinados, contraseña robada y acceso directo con la clave pública.
-- `npm run test:e2e`: 90 recorridos en navegador, en computador y celular. Necesitan la base local con los datos de demostración. En un computador nuevo ejecuta antes `npx playwright install chromium`.
+- `npm run test:e2e`: 91 recorridos en navegador, en computador y celular. Necesitan la base local con los datos de demostración. En un computador nuevo ejecuta antes `npx playwright install chromium`.
 
 Las pruebas que cambian la configuración global (temporada, precios, implementos, promoción, permisos de recepción) están en `e2e/temporada.spec.ts`, `e2e/promocion.spec.ts` y `e2e/seguridad.spec.ts`: corren solas, después de las demás.
 

@@ -19,5 +19,5 @@ for (const n of ["superadmin", "admin", "recepcion", "profesor", "cliente", "con
 const c = new pg.Client({ connectionString: db }); await c.connect();
 if ((await c.query("select 1 from organizations where join_code='EMPRESADEMO'")).rowCount) { console.log("Los datos demo ya estaban cargados."); await c.end(); process.exit(0); }
 await c.query("begin"); await c.query(readFileSync(new URL("../supabase/demo/demo.sql", import.meta.url), "utf8")); await c.query("commit"); await c.end();
-await admin.storage.from("comprobantes").upload("demo/comprobante-demo.jpg", readFileSync(new URL("../preview/comprobante-demo.jpg", import.meta.url)), { contentType: "image/jpeg", upsert: true });
+await admin.storage.from("comprobantes").upload("demo/comprobante-demo.jpg", readFileSync(new URL("../public/img/comprobante-demo.jpg", import.meta.url)), { contentType: "image/jpeg", upsert: true });
 console.log(`Demo lista. Usuarios *@demo.test con clave: ${password}`);

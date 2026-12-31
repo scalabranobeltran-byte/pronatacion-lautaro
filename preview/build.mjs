@@ -30,5 +30,5 @@ const r = await esbuild.build({ entryPoints: [P("preview/main.tsx")], outfile: p
 // 3. Estilos con la tipografía incluida
 let css = (await postcss([tailwind({ optimize: true })]).process(readFileSync(P("src/app/globals.css"), "utf8") + '\n@source "../../preview";', { from: P("src/app/globals.css") })).css;
 css = css.replace(/@font-face\s*{[^}]*}/g, (f) => /latin-wght|latin-ext/.test(f) ? f : "").replace(/url\((['"]?)([^'")]+\.woff2)\1\)/g, (_, _q, u) => `url(data:font/woff2;base64,${readFileSync(P("node_modules/@fontsource-variable/manrope", u.replace(/^.*?(files\/)/, "$1"))).toString("base64")})`);
-writeFileSync(path.join(out, "app.css"), css); cpSync(P("public/img"), path.join(out, "img"), { recursive: true }); cpSync(P("public/videos"), path.join(out, "videos"), { recursive: true }); cpSync(P("preview/comprobante-demo.jpg"), path.join(out, "img/comprobante-demo.jpg")); cpSync(P("preview/index.html"), path.join(out, "index.html"));
+writeFileSync(path.join(out, "app.css"), css); cpSync(P("public/img"), path.join(out, "img"), { recursive: true }); cpSync(P("public/videos"), path.join(out, "videos"), { recursive: true }); cpSync(P("preview/index.html"), path.join(out, "index.html"));
 for (const f of readdirSync(out)) if (statSync(path.join(out, f)).isFile()) console.log(f, (statSync(path.join(out, f)).size / 1024).toFixed(0) + " KB"); void r;

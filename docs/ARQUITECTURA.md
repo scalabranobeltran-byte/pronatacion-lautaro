@@ -10,7 +10,7 @@ src/app/actions      Acciones de servidor: validan con Zod y llaman a la base
 src/app/api/cron     Tarea programada, protegida con CRON_SECRET
 src/components       ui (base), site, booking, account, admin
 src/lib              Esquemas, tipos, sesión, correos y medios de pago
-supabase/migrations  01 esquema · 02 funciones · 03 seguridad · 04 catálogo oficial · 05 y 06 ubicación · 07 verano · 08 y 09 nado libre, 10 sábados, 11 pago en el centro, 12 y 13 cobro y aprobación en recepción, 14 permisos del servidor, 15 blindaje
+supabase/migrations  01 esquema · 02 funciones · 03 seguridad · 04 catálogo oficial · 05 y 06 ubicación · 07 verano · 08 y 09 nado libre, 10 sábados, 11 pago en el centro, 12 y 13 cobro y aprobación en recepción, 14 permisos del servidor, 15 blindaje, 16 modo demostración
 supabase/demo        Datos ficticios, solo para localhost
 tests · e2e          Base de datos · navegador
 preview              Demostración que corre en el navegador

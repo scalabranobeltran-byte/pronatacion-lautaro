@@ -44,6 +44,12 @@ update public.profiles set role = 'superadmin' where email = 'TU-CORREO';
 
 4. Entra a `/admin`. La primera vez te pide activar la **verificación en dos pasos** con una aplicación gratuita del teléfono: hazlo de inmediato. Luego sigue la *Puesta en marcha* de [ADMINISTRADOR.md](ADMINISTRADOR.md). Hasta que definas la cuenta bancaria, los cupos y la agenda, el sitio se ve pero no acepta reservas.
 
+### Mostrarlo primero como modelo
+
+Para presentar el sitio antes de abrir: ejecuta en orden la primera parte de `supabase/demo/modelo.sql`, `supabase/demo/demo.sql` y el cierre de `modelo.sql`. Carga personas, reservas y pagos ficticios, y enciende el **Modo demostración**: un aviso en todo el sitio, que además queda fuera de Google. Las personas de ejemplo no tienen contraseña, así que nadie entra con ellas.
+
+Para abrir al público, la base debe partir limpia: borra los ejemplos y apaga *Modo demostración* en Configuración.
+
 ## 4. Dominio (después)
 
 Puedes probar todo sin dominio. **Para abrir al público sí lo necesitas**: sin él, los clientes no reciben ningún correo, ni siquiera el que confirma su cuenta.

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { q, service } from "../tests/helpers";
 import { totp } from "../tests/totp";
-import { fillGuest, mail } from "./util";
+import { fillGuest, login, mail } from "./util";
 /** Red de prueba (rango reservado para documentación): así el límite de intentos no afecta a los demás recorridos. */
 const net = () => ({ "x-nf-client-connection-ip": `203.0.113.${1 + Math.floor(Math.random() * 250)}` });
 
@@ -41,4 +41,13 @@ test("equipo: activa el segundo paso, entra con el código y el superadministrad
     const back = await enter(desk.e); await expect(back.getByRole("button", { name: "Mostrar el código" })).toBeVisible(); await back.context().close();
     await b.goto("/admin/configuracion"); await b.getByRole("tab", { name: "Roles y permisos" }).or(b.getByRole("button", { name: "Roles y permisos" })).first().click(); await expect(b.getByRole("checkbox", { name: /verificación en dos pasos/ })).toBeChecked(); await b.context().close();
   } finally { await q("update settings set value='false' where key='staff_mfa'"); for (const u of [boss, desk]) await sb.auth.admin.deleteUser(u.id); }
+});
+
+test("modo demostración: avisa en todo el sitio, lo oculta de Google y su interruptor está en el panel", async ({ page }) => {
+  const bar = page.getByText("Modelo de demostración: las reservas y los pagos no son reales."), robots = page.locator('meta[name="robots"]');
+  try {
+    await page.goto("/"); await expect(bar).toHaveCount(0); expect(await robots.count() ? await robots.first().getAttribute("content") : "").not.toContain("noindex");
+    await q("update settings set value='true' where key='demo_mode'"); for (const u of ["/", "/planes", "/reservar?actividad=nado-libre", "/ingresar"]) { await page.goto(u); await expect(bar, u).toBeVisible(); await expect(robots.first(), u).toHaveAttribute("content", /noindex/); }
+    await login(page, "admin", "/admin/configuracion"); const toggle = page.getByLabel("Modo demostración"); await expect(toggle).toBeVisible();
+  } finally { await q("update settings set value='false' where key='demo_mode'"); }
 });

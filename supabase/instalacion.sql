@@ -3048,6 +3048,11 @@ begin
   end loop;
 end $$;
 
+-- ═════════ 20270101000016_modo_demostracion.sql ═════════
+-- Aviso visible y sitio oculto en los buscadores mientras el centro muestra un modelo. Parte apagado.
+insert into public.settings (key, value, is_public, label, description) values ('demo_mode', 'false', true, 'Modo demostración',
+  'Muestra en todo el sitio el aviso de que las reservas no son reales y lo oculta de Google. Apágalo antes de abrir al público.') on conflict (key) do nothing;
+
 -- Deja registrado qué se instaló, para que las próximas actualizaciones apliquen solo lo nuevo.
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text not null primary key, statements text[], name text);
@@ -3066,7 +3071,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20270101000012', 'cobro_recepcion'),
   ('20270101000013', 'recepcion_aprueba'),
   ('20270101000014', 'permisos_servidor'),
-  ('20270101000015', 'blindaje')
+  ('20270101000015', 'blindaje'),
+  ('20270101000016', 'modo_demostracion')
 on conflict (version) do nothing;
 commit;
 notify pgrst, 'reload schema';
