@@ -4,9 +4,10 @@ import { startTwoStep, verifyTwoStep } from "@/app/actions/auth";
 import { Alert, Button } from "@/components/ui";
 import { codeSchema } from "@/lib/schemas";
 import { SmartForm } from "./form";
+import { safely } from "@/lib/safely";
 export function TwoStep({ factor }: { factor: string | null }) {
   const [setup, setSetup] = useState<{ id: string; qr: string; secret: string } | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState(""), id = factor ?? setup?.id;
-  const start = async () => { setBusy(true); setErr(""); const r = await startTwoStep(); setBusy(false); if (r.ok) setSetup(r.data!); else setErr(r.error); };
+  const start = async () => { setBusy(true); setErr(""); const r = await safely(startTwoStep()); setBusy(false); if (r.ok) setSetup(r.data!); else setErr(r.error); };
   return <div className="grid gap-5">
     {!factor && !setup && <><ol className="grid gap-3 text-sm">{["Instala en tu teléfono Google Authenticator o Microsoft Authenticator. Son gratis.", "Presiona el botón y escanea el código con esa aplicación.", "Escribe los 6 números que aparecen."].map((t, i) => <li key={t} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">{i + 1}</span><span className="pt-1">{t}</span></li>)}</ol><Button onClick={start} loading={busy}>Mostrar el código para escanear</Button></>}
     {err && <Alert tone="red">{err}</Alert>}

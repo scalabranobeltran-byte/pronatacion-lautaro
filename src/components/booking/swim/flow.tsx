@@ -24,6 +24,7 @@ import { holdUntil, PayChoice, type PayMethod } from "../pay-choice";
 import { CodeBox, Pick } from "../wizard";
 import { DateStrip, DurationCards, PeopleStepper, PromoNote, SlotPicker, Title, type DayInfo } from "./parts";
 import { SwimProgress } from "./progress";
+import { safely } from "@/lib/safely";
 
 type Props = { activity: Activity; plans: Plan[]; settings: Row; me: Me | null; students: Row[]; promos: GroupPromo[]; mine: SwimPlan[]; holidays: Record<string, string>; init: { plan?: string; fecha?: string; hora?: string; personas?: string } };
 type Err = { code?: string; message?: string } | null;
@@ -92,8 +93,8 @@ export function SwimFlow({ activity, plans, settings, me, students, promos, mine
   const toStep3 = () => { if (my) { if (gearFine()) go(3); return; } form.handleSubmit((d) => { setData(d); if (gearFine()) go(3); }, () => gearErr || setGearErr(needGear && !gearOk))(); };
   async function confirm() {
     if (busy || !slot || (!my && !data)) return; setBusy(true); setErr(null);
-    const r = my ? await spendPlanSession({ membership: my.id, from: from!.date, date: slot.date, time: slot.start, gear_accepted: gearOk || !needGear })
-      : await createBooking({ ...data, ...params, email: data!.email, gear_accepted: gearOk, participant_name: kid && people > 1 ? kid.full_name : data!.participant_name, student_id: kid && people === 1 ? kid.id : null, payment_method: settings.onsite_pay ? pay : "transferencia", idempotency_key: idem.current });
+    const r = my ? await safely(spendPlanSession({ membership: my.id, from: from!.date, date: slot.date, time: slot.start, gear_accepted: gearOk || !needGear }))
+      : await safely(createBooking({ ...data, ...params, email: data!.email, gear_accepted: gearOk, participant_name: kid && people > 1 ? kid.full_name : data!.participant_name, student_id: kid && people === 1 ? kid.id : null, payment_method: settings.onsite_pay ? pay : "transferencia", idempotency_key: idem.current }), "No pudimos confirmar tu reserva. Revisa tu conexión y presiona el botón de nuevo: si ya había quedado guardada, no se duplicará.");
     if (r.ok) { router.push(`/reserva/${r.data!.token}${my ? `?sesion=${slot.date}` : ""}`); return; }
     setBusy(false); reload(); if (/sin cupos|comenz|segundo bloque|no está disponible|no existe/i.test(r.error) && LOST.test(r.error)) { setTime(null); setLost(r.error); go(1, "slots"); } else setErr(r.error);
   }

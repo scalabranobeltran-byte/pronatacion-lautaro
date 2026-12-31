@@ -29,7 +29,7 @@ La clave *secret* da acceso a todo. No la mandes por WhatsApp ni la pegues en un
 | `NEXT_PUBLIC_SITE_URL` | `https://EL-NOMBRE.netlify.app`, sin `/` al final |
 | `CRON_SECRET` | Un texto largo inventado, de 40 letras y números (márcalo como secreto) |
 
-3. Presiona **Deploy**. En unos minutos la página queda en `https://EL-NOMBRE.netlify.app`. El nombre se cambia en la configuración del proyecto; si lo cambias, corrige `NEXT_PUBLIC_SITE_URL` y despliega otra vez.
+3. Presiona **Deploy**. Si falta una clave, la publicación se detiene y el registro dice cuál (por ejemplo, *Falta SUPABASE_SECRET_KEY*). Si todo está bien, en unos minutos la página queda en `https://EL-NOMBRE.netlify.app`. El nombre se cambia en la configuración del proyecto; si lo cambias, corrige `NEXT_PUBLIC_SITE_URL` y despliega otra vez.
 4. En Supabase → **Authentication → URL Configuration** escribe esa dirección en *Site URL* y agrega `https://EL-NOMBRE.netlify.app/**` en *Redirect URLs*.
 
 ## 3. Tu cuenta de superadministrador

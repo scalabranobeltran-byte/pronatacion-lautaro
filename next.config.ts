@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { missingEnv } from "./src/lib/required-env";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const ws = supabase.replace(/^http/, "ws");
 const dev = process.env.NODE_ENV !== "production";
@@ -18,4 +20,8 @@ const config: NextConfig = {
     ] }, { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }, { source: "/reserva/:token*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex" }] }];
   },
 };
-export default config;
+export default (phase: string) => {
+  const missing = phase === PHASE_PRODUCTION_BUILD && (process.env.NETLIFY || process.env.VERCEL) ? missingEnv(process.env) : [];
+  if (missing.length) throw new Error(`No se publicó. ${missing.join(" ")} Corrígelo en las variables de entorno del hosting y vuelve a desplegar.`);
+  return config;
+};

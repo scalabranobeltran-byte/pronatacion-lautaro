@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { Result, Row } from "@/lib/types";
+import { safely } from "@/lib/safely";
 
 export type FieldSpec = { name: string; label: string; type?: string; options?: [string, string][]; hint?: string; placeholder?: string; autoComplete?: string; half?: boolean; min?: string | number; max?: string | number; days?: boolean };
 /** Formulario declarativo: React Hook Form + Zod en el cliente; la acción vuelve a validar en el servidor. */
@@ -13,7 +14,7 @@ export function SmartForm({ schema, fields, defaults, action, submit, onDone, ch
   const { register, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting } } = useForm<FieldValues>({ resolver: zodResolver(schema as never) as never, defaultValues: { ...Object.fromEntries(fields.map((f) => [f.name, f.days ? [] : (f.options?.[0]?.[0] ?? "")])), ...defaults } });
   const [res, setRes] = useState<Result | null>(null);
   return (
-    <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(async (d) => { setRes(null); const r = await action(d); if (r) { setRes(r); if (r.ok) { reset(); onDone?.(); } } })}>
+    <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(async (d) => { setRes(null); const r = await safely(action(d)); if (r) { setRes(r); if (r.ok) { reset(); onDone?.(); } } })}>
       {fields.map((f) => {
         const err = errors[f.name]?.message as string | undefined, cls = cn("sm:col-span-2", f.half && "sm:col-span-1");
         if (f.days) { const val = (watch(f.name) ?? []) as number[]; return (

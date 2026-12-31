@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { guestBooking, login, mail, pickDay, q, shot } from "./util";
+import { acceptGear, fillGuest, go, guestBooking, login, mail, pickDay, pickSwimDay, q, shot, slots } from "./util";
 test("buscar en la portada lleva a nado libre con la fecha y las personas elegidas", async ({ page }) => {
   const day = new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10); await page.goto("/"); await page.getByLabel("Fecha").fill(day); await page.getByLabel("Personas").selectOption("2"); await page.getByRole("button", { name: "Buscar disponibilidad" }).click(); await page.waitForURL(/reservar\?actividad=nado-libre/);
   await expect(page.locator(`[data-dia="${day}"]`)).toHaveAttribute("aria-pressed", "true"); await expect(page.locator("[data-barra]")).toContainText("2 personas"); await expect(page.locator("[data-total]")).toHaveText("$10.000");
@@ -44,4 +44,11 @@ test("el calendario muestra seguidos todos los días reservables, aunque cambie 
 test("WhatsApp siempre está a la vista y en celular no tapa contenido", async ({ page, isMobile }) => {
   await page.goto("/"); const wa = page.getByRole("link", { name: /Escribir por WhatsApp/ }).filter({ visible: true }); await expect(wa).toHaveCount(1);
   if (isMobile) await expect(page.locator("header").getByRole("link", { name: /Escribir por WhatsApp/ })).toBeVisible();
+});
+/** La peor falla posible: el centro guarda la reserva, pero la respuesta se pierde en el camino. */
+test("se corta la señal al confirmar: avisa, y al presionar de nuevo no se duplica", async ({ page }) => {
+  const email = mail("corte"); await page.goto("/reservar?actividad=nado-libre&plan=NL-1H"); await pickSwimDay(page, 7); await slots(page).and(page.getByRole("radio", { name: /Disponible|Últimos cupos/ })).first().click(); await go(page); await fillGuest(page, email); await acceptGear(page); await go(page);
+  let cut = 0; await page.route(/\/reservar/, async (r) => { if (r.request().method() !== "POST" || cut++) return r.fallback(); await r.fetch(); await r.abort("connectionreset"); });
+  const b = page.getByRole("button", { name: "Confirmar y pagar" }); await b.click(); await expect(page.getByText(/presiona el botón de nuevo: si ya había quedado guardada, no se duplicará/)).toBeVisible(); await expect(b).toBeEnabled();
+  await b.click(); await page.waitForURL(/\/reserva\//); expect((await q("select count(*)::int n from bookings where contact_email=$1", [email]))[0].n).toBe(1); await q("delete from bookings where contact_email=$1", [email]);
 });

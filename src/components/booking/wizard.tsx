@@ -25,6 +25,7 @@ import type { Activity, Course, Me, Plan, Quote, Row, Slot } from "@/lib/types";
 import { holdUntil, PayChoice, type PayMethod } from "./pay-choice";
 import { Calendar, pageEnd, pageStart, SlotGrid, useAvailability } from "./calendar";
 import { Stepper } from "./stepper";
+import { safely } from "@/lib/safely";
 
 type Props = { activities: Activity[]; plans: Plan[]; courses: Course[]; settings: Row; me: Me | null; students: Row[]; payroll: boolean; init: { actividad?: string; plan?: string; curso?: string; fecha?: string; hora?: string; hora_finde?: string; personas?: string; alumno?: string } };
 const Head = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="mb-6"><h1 className="display text-3xl sm:text-4xl">{title}</h1>{children && <p className="mt-2 text-soft">{children}</p>}</div>;
@@ -89,7 +90,7 @@ export function Wizard({ activities, plans, courses, settings, me, students, pay
     if (!params || !contact || busy) return;
     if (needGear && !gearOk) { setGearErr(true); gearBox.current?.focus({ preventScroll: true }); gearBox.current?.scrollIntoView({ block: "center" }); return; }
     setBusy(true); setErr(null);
-    const r = await createBooking({ ...contact, ...params, email: contact.email, gear_accepted: gearOk, participant_name: st?.full_name ?? contact.participant_name, student_id: student, payment_method: method, idempotency_key: idem.current });
+    const r = await safely(createBooking({ ...contact, ...params, email: contact.email, gear_accepted: gearOk, participant_name: st?.full_name ?? contact.participant_name, student_id: student, payment_method: method, idempotency_key: idem.current }), "No pudimos confirmar tu reserva. Revisa tu conexión y presiona el botón de nuevo: si ya había quedado guardada, no se duplicará.");
     if (r.ok) { router.push(`/reserva/${r.data!.token}`); return; }
     setBusy(false); setErr(r.error); reload();
   }
