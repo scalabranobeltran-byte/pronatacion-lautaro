@@ -10,7 +10,7 @@ async function session(day: number, start: string, end: string, capacity: number
   await q("insert into session_lanes(session_id,lane_id,capacity,period) values($1,$2,$3,'empty')", [s.id, lane, capacity]); return s as { id: string; date: string };
 }
 /** Otra persona reserva en paralelo, por la misma función que usa el sitio. */
-async function other(s: { date: string }, time: string, people = 1) { const [p] = await q("select id from plans where code='NL-1H'"), { error } = await anon().rpc("create_booking", { p: { plan_id: p.id, date: s.date, time, people, name: "Otra Persona", email: mail("otra"), phone: "+56 9 1234 5678", gear_accepted: true } }); if (error) throw error; }
+async function other(s: { date: string }, time: string, people = 1) { const [p] = await q("select id from plans where code='NL-1H'"), { error } = await anon().rpc("create_booking", { p: { plan_id: p.id, date: s.date, time, people, name: "Otra Persona", email: mail("otra"), phone: `+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}`, gear_accepted: true } }); if (error) throw error; }
 const drop = async (ids: string[]) => { await q("delete from bookings where id in (select booking_id from booking_sessions where session_id = any($1))", [ids]); await q("delete from sessions where id = any($1)", [ids]); };
 
 test("de la portada al pago y la confirmación en menos de un minuto", async ({ page, isMobile }, info) => {
@@ -75,7 +75,7 @@ test("fechas: accesos rápidos, otra fecha y límites del periodo", async ({ pag
 });
 
 test("con un plan vigente se usa una sesión sin volver a pagar", async ({ page }) => {
-  const sb = service(), e = mail("plan"); const { data, error } = await sb.auth.admin.createUser({ email: e, password: "Demo-2027!", email_confirm: true, user_metadata: { full_name: "Nadadora Plan", phone: "+56 9 1234 5678" } }); if (error) throw error;
+  const sb = service(), e = mail("plan"); const { data, error } = await sb.auth.admin.createUser({ email: e, password: "Demo-2027!", email_confirm: true, user_metadata: { full_name: "Nadadora Plan", phone: `+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}` } }); if (error) throw error;
   try {
     const [b] = await q("insert into bookings(code,user_id,activity_id,plan_id,contact_name,contact_email,contact_phone,participant_name,people,status,subtotal,total,period_start,period_end,start_time) select new_booking_code(),$1,p.activity_id,p.id,'Nadadora Plan',$2,'+56 9 1234 5678','Nadadora Plan',1,'pendiente_validacion',p.price,p.price,today_cl(),today_cl()+27,'16:00' from plans p where code='NL-PRO' returning id, public_token, activity_id", [data.user.id, e]);
     const ss = await q("select id, date::text from sessions where activity_id=$1 and date > today_cl()+3 and date < today_cl()+27 and status='programada' and start_time between '15:00' and '18:00' and session_remaining(id) > 0 order by date, start_time", [b.activity_id]), days = [...new Map(ss.map((s: any) => [s.date, s])).values()].slice(0, 2) as any[];

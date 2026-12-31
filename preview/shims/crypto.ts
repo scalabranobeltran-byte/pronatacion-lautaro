@@ -4,3 +4,6 @@ function sha(m: Uint8Array) { const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa
   for (let o = 0; o < n; o += 64) { for (let i = 0; i < 64; i++) w[i] = i < 16 ? v.getUint32(o + i * 4) : (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) >>> 0; let [a, B, c, d, e, f, g, H] = h; for (let i = 0; i < 64; i++) { const t = (H + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0, u = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & B) ^ (a & c) ^ (B & c))) >>> 0; H = g; g = f; f = e; e = (d + t) >>> 0; d = c; c = B; B = a; a = (t + u) >>> 0; } [a, B, c, d, e, f, g, H].forEach((x, i) => (h[i] = (h[i] + x) >>> 0)); }
   return h.map((x) => x.toString(16).padStart(8, "0")).join(""); }
 export const createHash = (_a: string) => { let m = new Uint8Array(); const o = { update: (d: Uint8Array) => { m = d as typeof m; return o; }, digest: (_e: string) => sha(m) }; return o; };
+
+/* La vista previa corre entera en el navegador de quien la mira: no hay intentos ajenos que contar. */
+export const createHmac = () => { const o = { update: (_d: string) => o, digest: (_e: string) => "vista-previa" }; return o; };

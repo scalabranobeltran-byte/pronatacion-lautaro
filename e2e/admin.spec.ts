@@ -46,7 +46,7 @@ test("cambiar un precio en el panel actualiza el sitio público", async ({ page 
 const tomorrow = (n = 1) => new Date(Date.now() + n * 864e5 - 3 * 36e5).toISOString().slice(0, 10);
 test("reserva manual en efectivo desde el panel", async ({ page }) => {
   const e = mail("manual"); await login(page, "admin", "/admin/reservas"); await page.getByRole("button", { name: "Reserva manual" }).click(); const d = page.getByRole("dialog");
-  await d.getByLabel("Fecha o inicio").fill(tomorrow(6)); await d.getByRole("radio").filter({ hasText: /cupos/ }).first().click(); await d.getByLabel("Nombre del cliente").fill("Persona Mostrador"); await d.getByLabel("Teléfono").fill("+56 9 1234 5678"); await d.getByLabel("Correo").fill(e); await expect(d.getByText("$5.000", { exact: true })).toBeVisible(); await shot(page, "manual"); await d.getByRole("button", { name: "Crear reserva" }).click(); await expect(d).toHaveCount(0);
+  await d.getByLabel("Fecha o inicio").fill(tomorrow(6)); await d.getByRole("radio").filter({ hasText: /cupos/ }).first().click(); await d.getByLabel("Nombre del cliente").fill("Persona Mostrador"); await d.getByLabel("Teléfono").fill(`+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}`); await d.getByLabel("Correo").fill(e); await expect(d.getByText("$5.000", { exact: true })).toBeVisible(); await shot(page, "manual"); await d.getByRole("button", { name: "Crear reserva" }).click(); await expect(d).toHaveCount(0);
   expect((await q("select b.status::text, p.status::text pay, p.method::text from bookings b join payments p on p.booking_id=b.id where contact_email=$1", [e]))[0]).toEqual({ status: "confirmada", pay: "aprobado", method: "efectivo" });
 });
 test("aprobar un arriendo bloquea los carriles y evita cruces", async ({ page }) => {

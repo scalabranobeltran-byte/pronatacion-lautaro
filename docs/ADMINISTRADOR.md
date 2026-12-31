@@ -12,8 +12,16 @@ Hasta completar los pasos 1 a 3, el sitio muestra la información pero no acepta
 4. **Reglas.** Configuración → Banco y reglas: plazos para cancelar y reagendar, texto de la política, anticipación del QR, pase de 2 horas y uso de sesiones del plan mensual.
 5. **Feriados y cierres.** Calendario → Feriados y cierres.
 6. **Profesores.** Agrégalos con su correo. Al crear su cuenta con ese mismo correo quedan vinculados.
-7. **Equipo.** Cada persona se registra en el sitio y luego cambias su rol en Clientes. Solo el superadministrador asigna roles.
+7. **Equipo.** Cada persona se registra en el sitio y luego cambias su rol en Clientes. Solo el superadministrador asigna roles. **Pide que ingrese ese mismo día** y active su verificación en dos pasos: hasta que lo haga, no puede abrir el panel.
 8. Revisa los puntos por definir en [CONTRADICCIONES.md](CONTRADICCIONES.md).
+
+## Seguridad del equipo
+
+- **Dos pasos.** Para entrar al panel se usa la contraseña y un código de 6 números de una aplicación gratuita del teléfono (Google Authenticator o Microsoft Authenticator). La primera vez, el sitio muestra un código QR para escanear.
+- **Si alguien pierde su teléfono:** Clientes → su nombre → *Cambiar rol* → *Reiniciar verificación*. Solo lo hace el superadministrador. Si es el superadministrador quien lo pierde, se borra su factor en Supabase → Authentication → Users. Conviene tener **dos superadministradores**.
+- **Si alguien deja de trabajar en el centro:** cambia su rol a Cliente ese mismo día. Pierde el acceso de inmediato.
+- Una cuenta por persona. Con cuentas compartidas, la auditoría no sirve para saber quién hizo qué.
+- Clientes muestra en la columna *Dos pasos* quién está pendiente.
 
 ## Cada día
 

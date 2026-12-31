@@ -39,7 +39,7 @@ test("recepción cobra con débito en el panel y recién ahí aparece el QR", as
 
 test("venta en recepción con tarjeta desde la reserva manual", async ({ page, isMobile }) => {
   test.skip(isMobile, "El panel se prueba en escritorio."); const e = mail("tarjeta"); await login(page, "admin", "/admin/reservas"); await page.getByRole("button", { name: "Reserva manual" }).click(); const d = page.getByRole("dialog");
-  await d.getByLabel("Fecha o inicio").fill((await q("select (today_cl() + 7)::text d"))[0].d); await d.getByRole("radio").filter({ hasText: /cupos/ }).first().click(); await d.getByLabel("Nombre del cliente").fill("Persona Tarjeta"); await d.getByLabel("Teléfono").fill("+56 9 1234 5678"); await d.getByLabel("Correo").fill(e);
+  await d.getByLabel("Fecha o inicio").fill((await q("select (today_cl() + 7)::text d"))[0].d); await d.getByRole("radio").filter({ hasText: /cupos/ }).first().click(); await d.getByLabel("Nombre del cliente").fill("Persona Tarjeta"); await d.getByLabel("Teléfono").fill(`+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}`); await d.getByLabel("Correo").fill(e);
   await d.getByLabel("Pago", { exact: true }).selectOption("credito"); await d.getByLabel("Número de operación (opcional)").fill("77"); await shot(page, "manual-tarjeta"); await d.getByRole("button", { name: "Crear reserva" }).click();
   await expect.poll(async () => (await q("select b.status::text, p.method, p.bank_reference from bookings b join payments p on p.booking_id=b.id where contact_email=$1", [e]))[0]).toEqual({ status: "confirmada", method: "credito", bank_reference: "77" });
 });

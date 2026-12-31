@@ -12,3 +12,5 @@ export default Link;
 export function Image({ src, fill, priority, sizes: _z, quality: _q, unoptimized: _u, placeholder: _h, style, alt, ...p }: Omit<ComponentProps<"img">, "src"> & { src: string; fill?: boolean; priority?: boolean; quality?: number; unoptimized?: boolean; placeholder?: string }) {
   const f: CSSProperties = fill ? { position: "absolute", inset: 0, width: "100%", height: "100%" } : {}; return <img src={src.replace(/^\/img/, "img")} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" style={{ ...f, ...style }} {...p} />; // eslint-disable-line @next/next/no-img-element
 }
+
+export const headers = async () => new Headers();

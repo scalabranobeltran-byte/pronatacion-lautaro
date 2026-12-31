@@ -42,7 +42,7 @@ La clave *secret* da acceso a todo. No la mandes por WhatsApp ni la pegues en un
 update public.profiles set role = 'superadmin' where email = 'TU-CORREO';
 ```
 
-4. Entra a `/admin` y sigue la *Puesta en marcha* de [ADMINISTRADOR.md](ADMINISTRADOR.md). Hasta que definas la cuenta bancaria, los cupos y la agenda, el sitio se ve pero no acepta reservas.
+4. Entra a `/admin`. La primera vez te pide activar la **verificación en dos pasos** con una aplicación gratuita del teléfono: hazlo de inmediato. Luego sigue la *Puesta en marcha* de [ADMINISTRADOR.md](ADMINISTRADOR.md). Hasta que definas la cuenta bancaria, los cupos y la agenda, el sitio se ve pero no acepta reservas.
 
 ## 4. Dominio (después)
 
@@ -73,7 +73,18 @@ $$);
 
 Sin este paso el sitio no envía correos ni finge haberlo hecho: quedan pendientes en Configuración → Correos.
 
-## 6. Antes de abrir al público
+## 6. Seguridad
+
+El sitio ya trae sus defensas. Estas dependen de ti, porque son tus cuentas:
+
+1. **Activa la verificación en dos pasos en GitHub, Supabase, Netlify, Resend, NIC Chile y tu correo.** Es lo más importante de la lista: quien entra a una de esas cuentas entra a todo, sin tocar la página.
+2. En Supabase → **Authentication → Email**: contraseña mínima de 10 caracteres y confirmación de correo encendida. Con el plan pagado, enciende también *Leaked password protection*.
+3. En Supabase → **Authentication → Multi-Factor**: *App Authenticator (TOTP)* debe estar habilitado.
+4. La clave *secret* y `CRON_SECRET` van solo en Netlify. Si alguna vez se filtra una, créala de nuevo en Supabase, cámbiala en Netlify y despliega.
+5. Pon el repositorio de GitHub en **privado**. El código no contiene claves, pero sí los precios de convenio.
+6. En GitHub → **Settings → Advanced Security** enciende *Dependabot alerts*: avisa cuando aparece una falla en alguna pieza que usa el sitio.
+
+## 7. Antes de abrir al público
 
 - **Sube Supabase al plan pagado.** El gratuito se pausa tras una semana sin uso y no tiene respaldos. Vas a guardar reservas y pagos reales.
 - **Vigila los créditos de Netlify.** El plan gratuito trae 300 al mes: cada despliegue gasta 15 y cada GB transferido, 20. Con el video de portada, una primera visita pesa cerca de 5 MB en celular y 10 MB en computador, así que alcanza para unas 2.000 visitas nuevas al mes (estimación). Si se acaban, la página queda fuera de línea hasta el mes siguiente o hasta que subas de plan.

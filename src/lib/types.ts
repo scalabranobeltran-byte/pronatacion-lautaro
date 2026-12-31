@@ -9,7 +9,7 @@ export type Quote = { sessions: { session_id: string | null; date: string; start
 export type Bank = { holder: string; rut: string; bank: string; account_type: string; account_number: string; email: string };
 export type BookingView = { id: string; code: string; token: string; status: string; status_reason: string | null; contact_name: string; participant_name: string; people: number; subtotal: number; discount: number; gift_applied: number; total: number; expires_at: string | null; payment_method: string; server_now: string; activity: string; plan: string; kind: PlanKind | null; activity_id: string; season: "grupal" | "personalizado" | null; participant_age: number | null; guardian_relationship: string | null; period_start: string; period_end: string; can_cancel: boolean; can_reschedule: boolean; discounts: { description: string; amount: number }[]; sessions: { date: string; start: string; end: string }[]; bank: Bank | null; tickets: { n: number; token: string }[] | null };
 export type Role = "superadmin" | "admin" | "recepcion" | "profesor" | "cliente" | "encargado_convenio";
-export type Me = { id: string; email: string; role: Role; full_name: string; phone: string | null; rut: string | null; birthdate: string | null; perms: string[] };
+export type Me = { id: string; email: string; role: Role; full_name: string; phone: string | null; rut: string | null; birthdate: string | null; perms: string[]; /** Pasó la verificación en dos pasos, o no se le exige. */ verified: boolean };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = Record<string, any>;
 export type Result<T = unknown> = { ok: true; data?: T; message?: string; /** Se guardó, pero queda algo por resolver. */ warn?: boolean } | { ok: false; error: string };

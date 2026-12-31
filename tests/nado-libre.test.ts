@@ -6,7 +6,7 @@ import { anon, as, plan, pool, q, service } from "./helpers";
 let one: any, two: any, promo: any, uid = "", me: SupabaseClient, n = 0;
 const D = (d: number) => q("select (today_cl() + $1::int)::text d", [d]).then((r) => r[0].d as string);
 const mail = () => `n${Date.now()}-${n++}@nado.test`;
-const who = (over: object = {}) => ({ name: "Persona Nado", email: mail(), phone: "+56 9 1234 5678", people: 1, gear_accepted: true, ...over });
+const who = (over: object = {}) => ({ name: "Persona Nado", email: mail(), phone: `+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}`, people: 1, gear_accepted: true, ...over });
 async function session(day: number, start: string, end: string, capacity: number | null, lanes = [6], activity = "nado-libre") {
   const [s] = await q(`insert into sessions(activity_id,date,start_time,end_time,starts_at,ends_at,is_manual) select id, today_cl() + $1::int, $2, $3, now(), now(), true from activities where slug=$4 returning id, date::text, start_time::text`, [day, start, end, activity]);
   if (capacity !== null) for (const l of lanes) await q("insert into session_lanes(session_id,lane_id,capacity,period) values($1,$2,$3,'empty')", [s.id, l, capacity]);

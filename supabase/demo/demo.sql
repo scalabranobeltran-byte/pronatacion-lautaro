@@ -12,6 +12,7 @@ update public.settings set value = v.val::jsonb from (values
  ('bank','{"holder":"CUENTA DEMO – NO TRANSFERIR","rut":"00.000.000-0","bank":"Banco de prueba","account_type":"Cuenta de prueba","account_number":"000000000","email":"demo@demo.test"}'),
  ('double_block_max_gap_minutes','10'),('double_block_note','"Ejemplo demo: el intervalo de 10 minutos entre bloques no se descuenta de tu tiempo."'),
  ('cancel_hours_before','24'),('reschedule_hours_before','12'),('checkin_minutes_before','30'),
+ ('staff_mfa','false'), -- la demostración se recorre sin teléfono; en producción parte exigida
  ('cancellation_policy','"Política de ejemplo (demo): puedes cancelar hasta 24 horas antes y reagendar hasta 12 horas antes."')) v(k, val) where key = v.k;
 
 insert into public.instructors (full_name, email, bio, profile_id) values

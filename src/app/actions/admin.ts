@@ -5,6 +5,8 @@ import { ENTITIES, parseEntity, type Entity, type EntityName } from "@/lib/admin
 import { friendly } from "@/lib/errors";
 import { dispatchNotifications } from "@/lib/notifications/dispatch";
 import { firstError, gearSchema, groupPromoSchema, locationSchema } from "@/lib/schemas";
+import { getMe } from "@/lib/auth";
+import { createAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { SWIM } from "@/lib/swim";
 import type { Result, Row } from "@/lib/types";
@@ -49,6 +51,14 @@ export async function publishCourse(id: string, lanes: { lane: number; capacity:
 export async function setMemberStatus(id: string, status: string) { return rpc("set_member_status", { p_member: id, p_status: status }, "Validación actualizada."); }
 export async function setUserRole(id: string, role: string) { return rpc("set_user_role", { p_user: id, p_role: role }, "Rol actualizado."); }
 const laneRow = (r: { lane: number; capacity: number; instructor?: string }) => { const l = Math.trunc(+r.lane), c = Math.trunc(+r.capacity); if (!(l >= 1 && l <= 6) || !(c >= 1 && c <= 200)) throw new Error("Indica un carril y una capacidad válidos."); return { lane_id: l, capacity: c, instructor_id: r.instructor || null }; };
+/** Si alguien del equipo pierde su teléfono: borra su segundo paso y lo vuelve a activar al ingresar. */
+export async function resetTwoStep(user: string): Promise<Result<Row>> {
+  const me = await getMe(); if (me?.role !== "superadmin" || !me.verified) return { ok: false, error: "Solo un superadministrador puede hacerlo." };
+  if (user === me.id) return { ok: false, error: "Pide a otro superadministrador que reinicie el tuyo." };
+  const mfa = createAdmin().auth.admin.mfa, { data, error } = await mfa.listFactors({ userId: user }); if (error) return done(error, "");
+  for (const f of data.factors) { const r = await mfa.deleteFactor({ id: f.id, userId: user }); if (r.error) return done(r.error, ""); }
+  return done(null, "Listo. Al ingresar, esa persona activará de nuevo la verificación en su teléfono.");
+}
 export async function saveScheduleLanes(schedule: string, lanes: { lane: number; capacity: number; instructor?: string }[]): Promise<Result<Row>> {
   let rows; try { rows = lanes.map(laneRow); } catch (e) { return { ok: false, error: (e as Error).message }; }
   const sb = await createClient(); const del = await sb.from("schedule_lanes").delete().eq("schedule_id", schedule); if (del.error) return done(del.error, "");

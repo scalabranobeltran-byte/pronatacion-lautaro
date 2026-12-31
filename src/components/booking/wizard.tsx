@@ -17,6 +17,7 @@ import { ADULT, contactSchema, RELATIONSHIPS, seasonContactSchema, waitlistSchem
 import { toContact, waLink } from "@/lib/contact";
 import { GEAR_DECLARATION, toGear } from "@/lib/gear";
 import { bestPlan, perClass, savingOf, seasonAsk, toSeason, type SeasonSlot } from "@/lib/season";
+import { getQuote } from "@/lib/quote";
 import { createClient } from "@/lib/supabase/client";
 import { SWIM } from "@/lib/swim";
 import { addDays, clp, cn, DOW, fmtLong, fmtShort, hm, isoDow, todayCL } from "@/lib/utils";
@@ -66,7 +67,7 @@ export function Wizard({ activities, plans, courses, settings, me, students, pay
   const params = useMemo(() => ready && plan ? { plan_id: plan.id, course_id: isCourse ? courseId : null, date: isCourse ? null : date, time: isCourse ? null : time, time_weekend: mixed ? timeW : null, people: personal ? 1 : people, age, coupon: codes.coupon, gift_card: codes.gift_card, email: contact?.email ?? me?.email ?? null } : null, [ready, plan, isCourse, courseId, date, time, mixed, timeW, personal, people, age, codes, contact, me]);
   useEffect(() => {
     if (!params) { setQuote(null); setQErr(null); return; } let live = true; setQErr(null);
-    createClient().rpc("quote_booking", { p: params }).then(({ data, error }: { data: Quote | null; error: { code?: string; message?: string } | null }) => { if (!live) return; setQuote(data); setQErr(error ? friendly(error) : null); });
+    getQuote(params).then(({ data, error }: { data: Quote | null; error: { code?: string; message?: string } | null }) => { if (!live) return; setQuote(data); setQErr(error ? friendly(error) : null); });
     return () => { live = false; };
   }, [params, slots]);
   useEffect(() => { idem.current = crypto.randomUUID(); }, [params]);

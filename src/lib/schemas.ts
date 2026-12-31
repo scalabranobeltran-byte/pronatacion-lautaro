@@ -6,7 +6,7 @@ z.config(es());
 const phone = z.string().trim().refine((v) => { const d = v.replace(/\D/g, ""); return d.length >= 8 && d.length <= 15; }, "Ingresa un teléfono válido, por ejemplo +56 9 1234 5678.");
 const email = z.string().trim().toLowerCase().pipe(z.email("Ingresa un correo válido."));
 const name = z.string().trim().min(3, "Ingresa nombre y apellido.").max(120);
-const password = z.string().min(8, "Usa al menos 8 caracteres.").max(72);
+const password = z.string().min(10, "Usa al menos 10 caracteres.").max(72);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Selecciona una fecha.");
 const time = z.string().regex(/^\d{2}:\d{2}/, "Selecciona un horario.");
 const uuid = z.uuid();
@@ -38,6 +38,8 @@ export const bookingSchema = contactSchema.extend({
   coupon: z.string().trim().max(40).optional(), gift_card: z.string().trim().max(40).optional(), idempotency_key: uuid, payment_method: z.enum(["transferencia", "presencial", "planilla", "efectivo", "debito", "credito"]).default("transferencia"),
   source: z.enum(["web", "presencial", "whatsapp"]).default("web"), hold_minutes: z.number().int().min(5).max(4320).nullish(), confirm: z.boolean().optional(), reference: z.string().trim().max(80).optional(),
 });
+/** Consulta del total con un código. El correo todavía puede estar a medio escribir: solo sirve para límites por cliente. */
+export const quoteSchema = z.object({ plan_id: uuid, course_id: uuid.nullish(), date: date.nullish(), time: time.nullish(), time_weekend: time.nullish(), people: z.coerce.number().int().min(1).max(50), age: z.number().int().min(1).max(110).nullish(), coupon: z.string().trim().max(40).nullish(), gift_card: z.string().trim().max(40).nullish(), email: z.string().trim().max(160).nullish() });
 export const planSessionSchema = z.object({ membership: uuid, from: date, date, time, gear_accepted: z.boolean() });
 const limit = z.union([z.literal("").transform(() => null), z.null(), z.coerce.number("Ingresa un número.").int("Los límites deben ser números enteros.").min(1, "Los límites parten en 1. Déjalos vacíos si no quieres límite.").max(100000)]);
 const day = z.union([z.literal("").transform(() => null), z.null(), date]);
@@ -47,6 +49,7 @@ export const groupPromoSchema = z.object({ active: z.boolean(), starts_on: day, 
 export const loginSchema = z.object({ email, password: z.string().min(1, "Ingresa tu contraseña.") });
 export const registerSchema = z.object({ full_name: name, email, phone, password });
 export const resetSchema = z.object({ email });
+export const codeSchema = z.object({ code: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().length(6, "Escribe los 6 números que muestra la aplicación.")) });
 export const newPasswordSchema = z.object({ password });
 export const profileSchema = z.object({ full_name: name, phone, rut, birthdate: date.or(z.literal("")) });
 export const studentSchema = z.object({ full_name: name, birthdate: date, relationship: z.string().trim().min(2).max(40), notes: z.string().trim().max(500).optional() });

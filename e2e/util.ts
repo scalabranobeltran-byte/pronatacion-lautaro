@@ -17,7 +17,7 @@ export async function acceptGear(page: Page) { const c = page.getByRole("checkbo
 export const slots = (page: Page) => page.getByRole("radiogroup", { name: "Horario" }).getByRole("radio");
 /** Días de la cinta de nado libre con cupos. */
 export async function pickSwimDay(page: Page, skip: number) { const d = page.locator('[data-dia][aria-label*=", Disponible"]:not([disabled])'); await expect(d.nth(skip)).toBeVisible(); await d.nth(skip).click(); }
-export async function fillGuest(page: Page, email: string) { await page.getByLabel("Nombre completo").fill("Persona Prueba"); await page.getByLabel("Teléfono").fill("+56 9 1234 5678"); await page.getByLabel("Correo electrónico").fill(email); }
+export async function fillGuest(page: Page, email: string) { await page.getByLabel("Nombre completo").fill("Persona Prueba"); await page.getByLabel("Teléfono").fill(`+56 9 ${Math.floor(1e7 + Math.random() * 8.9e7)}`); await page.getByLabel("Correo electrónico").fill(email); }
 export const go = (page: Page) => page.locator("[data-barra]").getByRole("button").click();
 /** Reserva como invitado un pase de 1 hora y devuelve el token de la reserva. */
 export async function guestBooking(page: Page, email: string) {
