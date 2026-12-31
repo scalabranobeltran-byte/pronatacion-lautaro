@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-navy: #062B49; --color-navy-2: #0B3A61; --color-sport: #0077B6; --color-sport-dark: #005F92; --color-aqua: #00B4D8; --color-mist: #F4F7FA; --color-line: #DDE5EC; --color-ink: #0B2239; --color-soft: #52667A;
+  --color-ok: #0F7855; --color-ok-bg: #E3F6EE; --color-warn: #B54708; --color-warn-bg: #FFF0DE; --color-bad: #C01C28; --color-bad-bg: #FDE9EA; --color-off: #5F697D; --color-off-bg: #EDF0F3; --color-sun: #FFC72C; --color-sun-bg: #FFF4D1; --color-foam: #EAF8FC;
+  --shadow-card: 0 1px 2px rgb(6 43 73 / .05), 0 8px 24px -12px rgb(6 43 73 / .18);
+  --shadow-lift: 0 2px 4px rgb(6 43 73 / .06), 0 22px 44px -18px rgb(6 43 73 / .32);
+}
+@layer base {
+  * { @apply border-line; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-ink font-sans antialiased; font-feature-settings: "tnum"; }
+  h1, h2, h3 { @apply tracking-tight text-navy; text-wrap: balance; }
+  button, a, [role=button], label { touch-action: manipulation; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-aqua); outline-offset: 2px; }
+  ::selection { background: #BDE9F5; }
+  input[type=date], input[type=time] { min-height: 3rem; }
+}
+@layer utilities {
+  .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .display { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+  .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  .rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+  .pop { animation: pop .6s cubic-bezier(.2,1.5,.4,1) both; }
+  .drift { animation: drift 16s ease-in-out infinite alternate; }
+  .sun-turn { animation: turn 90s linear infinite; transform-origin: center; transform-box: fill-box; }
+  .gear-card [data-art] { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 80%; transform-box: fill-box; }
+  .gear-card:hover [data-art] { transform: translateY(-5px) rotate(-3deg) scale(1.04); }
+  .reveal-wait { opacity: 0; transform: translateY(22px); }
+  .reveal-in { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+}
+/* La barra de la reserva reemplaza al botón de WhatsApp y nunca tapa el pie de página. */
+body:has([data-barra]) [data-fab] { display: none; }
+body:has([data-barra]) [data-pie] { padding-bottom: 8.5rem; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-6%); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .reveal-wait { opacity: 1; transform: none; } }

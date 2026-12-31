@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es-CL"><head><meta charset="utf-8"><title>Vista previa Pronatación</title>
+<meta name="claude:search" content="Vista previa navegable de una plataforma de reservas para un centro de natación, con datos ficticios. Permite recorrer el sitio, reservar un horario, adjuntar un comprobante de prueba, y probar el panel de administración, el control de seis carriles y el ingreso con QR cambiando de perfil. Estilo deportivo azul marino y celeste con fotos de piscina.">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+<style>:root{--alto:calc(100svh - 48px)}#carga{position:fixed;inset:0;display:grid;place-items:center;background:#062B49;color:#fff;text-align:center;font:600 17px/1.5 "Manrope Variable",system-ui,sans-serif;padding:24px}#carga img{width:min(300px,70vw);margin:0 auto 28px}#barra{height:6px;width:min(280px,70vw);margin:0 auto 14px;border-radius:9px;background:#ffffff26;overflow:hidden}#barra i{display:block;height:100%;width:8%;background:#00B4D8;border-radius:9px;transition:width .4s}#carga small{display:block;margin-top:18px;font-weight:500;color:#ffffffb3;max-width:34ch}</style></head>
+<body><div id="carga"><div><img src="img/logo.png" alt="Pronatación, Pioneros de Lautaro" width="450" height="167"><div id="barra"><i></i></div><p id="estado" role="status">Descargando la demostración</p><small>Vista previa con datos ficticios. No recibe pagos ni guarda información.</small></div></div><div id="app"></div>
+<script>
+{ // Descarga la base por partes y muestra el avance; luego inicia la aplicación.
+  const files = ["pg-fs.js", "pg-dir.js", "pg-wasm.js"], bar = document.querySelector("#barra i"); let n = 0;
+  const load = (src) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = () => { bar.style.width = 8 + (++n / files.length) * 72 + "%"; ok(); }; s.onerror = () => ko(src); document.head.append(s); });
+  Promise.all(files.map(load)).then(() => { bar.style.width = "92%"; const s = document.createElement("script"); s.type = "module"; s.src = "app.js"; document.head.append(s); }, () => { document.getElementById("estado").textContent = "No pudimos descargar la demostración. Revisa tu conexión y recarga la página."; });
+}
+</script></body></html>

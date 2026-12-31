@@ -1,0 +1,18 @@
+"use client";
+import { useState } from "react";
+import { setUserRole } from "@/app/actions/admin";
+import { Button, Dialog, Field, Select } from "@/components/ui";
+import { ROLE } from "@/lib/labels";
+import type { Row } from "@/lib/types";
+import { DataTable, EntityForm, Tabs, useAct } from "./kit";
+export function Clients({ rows, canRoles, self }: { rows: Row[]; canRoles: boolean; self: string }) {
+  const [u, setU] = useState<Row | null>(null); const [role, setRole] = useState(""); const { busy, run, note, setRes } = useAct();
+  return <><DataTable name="clientes" rows={rows} filter={{ key: "role", label: "Rol", options: Object.entries(ROLE) }} cols={[{ key: "full_name", label: "Nombre", strong: true, sub: "email" }, { key: "phone", label: "Teléfono" }, { key: "rut", label: "RUT" }, { key: "bookings", label: "Reservas" }, { key: "spent", label: "Total pagado", kind: "clp" }, { key: "role", label: "Rol", kind: "role" }, { key: "created_at", label: "Registro", kind: "date" }]} actions={canRoles ? (r) => r.id !== self && r.role !== "sin cuenta" && <Button variant="outline" size="sm" onClick={() => { setRes(null); setU(r); setRole(r.role); }}>Cambiar rol</Button> : undefined} />
+    <Dialog open={!!u} onOpenChange={(o) => !o && setU(null)} title="Cambiar rol" description={u ? `${u.full_name || u.email}` : ""}>{u && <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(() => setUserRole(u.id, role), () => setU(null)); }}><Field label="Rol" hint="El cambio se aplica de inmediato y queda registrado en la auditoría."><Select value={role} onChange={(e) => setRole(e.target.value)}>{Object.entries(ROLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>{note}<Button className="w-full" loading={busy}>Guardar rol</Button></form>}</Dialog></>;
+}
+export function Students({ students, evaluations, instructors, tab, canEdit }: { students: Row[]; evaluations: Row[]; instructors: [string, string][]; tab: string; canEdit: boolean }) {
+  const [t, setT] = useState(tab); const [e, setE] = useState<Row | null>(null);
+  return <><Tabs value={t} onChange={setT} items={[["alumnos", "Alumnos"], ["evaluaciones", "Evaluaciones", evaluations.filter((x) => x.status === "solicitada").length]]} />{t === "alumnos" ? <DataTable name="alumnos" rows={students} cols={[{ key: "full_name", label: "Alumno", strong: true, sub: "notes" }, { key: "age", label: "Edad" }, { key: "guardian", label: "Apoderado", sub: "guardian_phone" }, { key: "evaluation", label: "Evaluación", kind: "status" }, { key: "active", label: "Activo", kind: "bool" }]} />
+    : <DataTable name="evaluaciones" rows={evaluations} filter={{ key: "status", label: "Estado", options: [["solicitada", "Solicitada"], ["agendada", "Agendada"], ["aprobada", "Aprobada"], ["no_aprobada", "No aprobada"]] }} cols={[{ key: "student", label: "Alumno", strong: true }, { key: "age", label: "Edad" }, { key: "guardian", label: "Apoderado", sub: "guardian_phone" }, { key: "preferred_date", label: "Prefiere", kind: "date" }, { key: "scheduled_at", label: "Agendada", kind: "date" }, { key: "status", label: "Estado", kind: "status" }]} actions={canEdit ? (r) => <Button size="sm" variant="outline" onClick={() => setE(r)}>Evaluar</Button> : undefined} />}
+    <Dialog open={!!e} onOpenChange={(o) => !o && setE(null)} title={`Evaluación de ${e?.student ?? ""}`} description="Autonomía, flotación y desplazamiento en el agua.">{e && <>{e.message && <p className="mb-4 rounded-xl bg-mist p-3 text-sm">{e.message}</p>}<EntityForm entity="evaluations" row={e} opts={{ instructors }} onDone={() => setE(null)} /></>}</Dialog></>;
+}

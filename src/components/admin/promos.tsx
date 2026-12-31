@@ -1,0 +1,8 @@
+"use client";
+import { useState } from "react";
+import type { Row } from "@/lib/types";
+import { GroupPromoCard } from "./group-promo";
+import { Manager, Tabs, type Opts } from "./kit";
+export function Promos({ promos: all, gifts, opts, passes }: { promos: Row[]; gifts: Row[]; opts: Opts; passes: { id: string; name: string; price: number }[] }) {
+  const [t, setT] = useState("p"), own = all.find((p) => p.key === "nado-4x5") ?? null, promos = all.filter((p) => p !== own); return <><Tabs value={t} onChange={setT} items={[["p", "Promociones y cupones"], ["g", "Gift cards"]]} />{t === "p" ? <><GroupPromoCard promo={own} passes={passes} /><h2 className="mb-3 text-lg font-extrabold">Otras promociones y cupones</h2><Manager entity="promotions" rows={promos} opts={opts} addLabel="Crear promoción" cols={[{ key: "name", label: "Nombre", strong: true, sub: "description" }, { key: "type", label: "Tipo", kind: "lookup", lookup: { porcentaje: "Porcentaje", monto_fijo: "Monto fijo", grupo_gratis: "Grupo" } }, { key: "code", label: "Cupón" }, { key: "starts_on", label: "Desde", kind: "date" }, { key: "ends_on", label: "Hasta", kind: "date" }, { key: "uses", label: "Usos" }, { key: "stackable", label: "Compatible", kind: "bool" }, { key: "active", label: "Activa", kind: "bool" }]} /></> : <Manager entity="gift_cards" rows={gifts} addLabel="Emitir gift card" cols={[{ key: "code", label: "Código", strong: true }, { key: "recipient_name", label: "Destinatario", sub: "recipient_email" }, { key: "initial_amount", label: "Monto", kind: "clp" }, { key: "balance", label: "Saldo", kind: "clp" }, { key: "expires_on", label: "Vence", kind: "date" }, { key: "active", label: "Activa", kind: "bool" }]} />}</>;
+}
